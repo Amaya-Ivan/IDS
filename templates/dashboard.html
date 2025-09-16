@@ -1,0 +1,417 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1 class="welcome-message">¡Bienvenido a CAFE TERRAZA</h1>
+    
+    <div id="content-modules">
+        
+        <div id="presentacion-module" class="module hidden">
+            <h2>Presentación</h2>
+            <div class="presentacion">
+                <img src="{{ url_for('static', filename='img/cafeteria.jpg') }}" alt="Café Terraza" class="presentacion-img">
+                <p>☕ Bienvenido a <strong>Café Terraza</strong>, un espacio único para disfrutar del mejor café y repostería artesanal. 
+                    Aquí podrás gestionar todo lo necesario para brindar un excelente servicio a nuestros clientes.</p>
+            </div>
+        </div>
+
+        <div id="menu-module" class="module hidden">
+            <h2>Gestión de Menú</h2>
+            <button id="agregar-producto-btn" class="btn">Agregar Producto</button>
+            <div id="tabla-menu-container"></div>
+        </div>
+
+        <div id="pedidos-module" class="module hidden">
+            <h2>Gestión de Pedidos</h2>
+            <button id="crear-pedido-btn" class="btn">Crear Nuevo Pedido</button>
+            <div id="tabla-pedidos-container"></div>
+
+            <div id="modal-nuevo-pedido" class="modal hidden">
+                <div class="modal-content">
+                    <h3>Crear Nuevo Pedido</h3>
+                    <form id="nuevo-pedido-form">
+                        <label for="cliente-pedido">Cliente:</label>
+                        <input type="text" id="cliente-pedido" name="cliente" placeholder="Nombre del cliente (opcional)">
+
+                        <div class="add-item-container">
+                            <label for="menu-productos">Añadir Producto:</label>
+                            <select id="menu-productos"></select>
+                            <button type="button" id="add-producto-pedido-btn" class="btn btn-small">Añadir</button>
+                        </div>
+
+                        <h4>Items del Pedido:</h4>
+                        <ul id="pedido-items-list">
+                            </ul>
+
+                        <p class="total-pedido"><strong>Total: $<span id="pedido-total">0.00</span></strong></p>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn">Guardar Pedido</button>
+                            <button type="button" id="cerrar-modal-pedido" class="btn cancelar">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            </div>
+
+        
+        <div id="mesas-module" class="module hidden">
+            <h2>Gestión de Mesas</h2>
+            <div class="mesas-container">
+                </div>
+        </div>
+
+        <div id="modal-reserva" class="modal hidden">
+            <div class="modal-content">
+                <h3>Reservar Mesa <span id="mesa-numero"></span></h3>
+                <form id="reserva-form">
+                    <label for="cliente">Cliente:</label>
+                    <input type="text" id="cliente" name="cliente" required>
+                    <label for="personas">N° Personas:</label>
+                    <input type="number" id="personas" name="personas" min="1" required>
+                    <label for="fecha">Fecha:</label>
+                    <input type="date" id="fecha" name="fecha" required>
+                    <label for="hora">Hora:</label>
+                    <input type="time" id="hora" name="hora" required>
+                    <button type="submit" class="btn">Guardar Reserva</button>
+                    <button type="button" id="cerrar-modal" class="btn cancelar">Cancelar</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="facturacion-module" class="module hidden">
+            <h2>Facturación</h2>
+            <button id="nueva-factura-btn" class="btn">Generar Nueva Factura</button>
+            <div id="tabla-facturas-container"></div>
+
+            <!-- Modal para crear nueva factura -->
+            <div id="modal-nueva-factura" class="modal hidden">
+                <div class="modal-content">
+                    <h3>Generar Nueva Factura</h3>
+                    <form id="nueva-factura-form">
+                        <label for="pedido-select">Seleccionar Pedido:</label>
+                        <select id="pedido-select" name="pedido_id" required>
+                            <option value="">-- Selecciona un pedido --</option>
+                        </select>
+
+                        <label for="metodo-pago">Método de Pago:</label>
+                        <select id="metodo-pago" name="metodo_pago" required>
+                            <option value="Efectivo">Efectivo</option>
+                            <option value="Tarjeta">Tarjeta</option>
+                            <option value="Transferencia">Transferencia</option>
+                        </select>
+
+                        <div id="pedido-details" class="pedido-details hidden">
+                            <h4>Detalles del Pedido:</h4>
+                            <p><strong>Cliente:</strong> <span id="pedido-cliente"></span></p>
+                            <p><strong>Descripción:</strong> <span id="pedido-descripcion"></span></p>
+                            <p><strong>Total:</strong> $<span id="pedido-total-factura"></span></p>
+                        </div>
+
+                        <div class="modal-actions">
+                            <button type="submit" class="btn">Generar Factura</button>
+                            <button type="button" id="cerrar-modal-factura" class="btn cancelar">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Modal para mostrar factura generada -->
+            <div id="modal-factura-generada" class="modal hidden">
+                <div class="modal-content factura-modal">
+                    <div class="factura-header">
+                        <h3>Detalles de Factura #<span id="factura-numero"></span></h3>
+                        <button type="button" id="cerrar-modal-factura-generada" class="btn-close">×</button>
+                    </div>
+                    
+                    <div class="factura-content">
+                        <!-- Información de la empresa -->
+                        <div class="empresa-info">
+                            <div class="logo-section">
+                                <div class="logo">☕</div>
+                                <h2>CAFE TERRAZA</h2>
+                            </div>
+                            <div class="empresa-datos">
+                                <p><strong>Café Terraza</strong></p>
+                                <p>Calle Principal, Ciudad</p>
+                                <p>Tel: (555) 123-4567</p>
+                                <p>Email: info@cafeterraza.com</p>
+                            </div>
+                        </div>
+
+                        <!-- Información de la factura -->
+                        <div class="factura-info">
+                            <div class="factura-titulo">
+                                <h1>FACTURA</h1>
+                                <p>N°: <span id="factura-id"></span></p>
+                                <p>Fecha: <span id="factura-fecha"></span></p>
+                            </div>
+                            
+                            <div class="cliente-info">
+                                <h4>Facturado a:</h4>
+                                <p><strong id="factura-cliente"></strong></p>
+                                <p>Método de Pago: <span id="factura-metodo-pago"></span></p>
+                            </div>
+                        </div>
+
+                        <!-- Tabla de productos -->
+                        <div class="productos-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cantidad</th>
+                                        <th>Precio Unitario</th>
+                                        <th>Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="factura-productos">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Totales -->
+                        <div class="totales-section">
+                            <div class="totales">
+                                <p>Subtotal: $<span id="factura-subtotal"></span></p>
+                                <p>IVA (16%): $<span id="factura-iva"></span></p>
+                                <p class="total-final">Total: $<span id="factura-total"></span></p>
+                            </div>
+                        </div>
+
+                        <!-- Mensaje de agradecimiento -->
+                        <div class="agradecimiento">
+                            <p>¡Gracias por tu compra! Esperamos verte pronto.</p>
+                        </div>
+                    </div>
+
+                    <!-- Botones de acción -->
+                    <div class="factura-actions">
+                        <button type="button" id="enviar-factura" class="btn btn-enviar">Enviar Factura</button>
+                        <button type="button" id="imprimir-factura" class="btn btn-imprimir">Imprimir Factura</button>
+                        <button type="button" id="cerrar-factura" class="btn btn-cerrar">Cerrar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Módulo de Reportes de Ventas -->
+        <div id="reportes-module" class="module hidden">
+            <h2>Reporte de Ventas</h2>
+            
+            <!-- Sección de Historial de Ventas -->
+            <div class="historial-section">
+                <div class="historial-header">
+                    <h3>Historial de Ventas</h3>
+                    <div class="fecha-selector">
+                        <label for="fecha-historial">Seleccionar Fecha:</label>
+                        <input type="date" id="fecha-historial" name="fecha-historial">
+                        <button id="cargar-historial-fecha" class="btn btn-small">Cargar</button>
+                    </div>
+                </div>
+                <div id="historial-ventas-container"></div>
+            </div>
+
+            <!-- Sección de Estadísticas -->
+            <div class="estadisticas-section">
+                <h3>Estadísticas</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h4>Pedidos Hoy</h4>
+                        <p class="stat-value" id="pedidos-hoy">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Ingresos del Día</h4>
+                        <p class="stat-value" id="ingresos-totales">$0.00</p>
+                    </div>
+                    <div class="stat-card stat-button">
+                        <button id="generar-factura-diaria" class="btn btn-reporte">Generar Factura Diaria</button>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Pedidos Semana</h4>
+                        <p class="stat-value" id="pedidos-semana">0</p>
+                    </div>
+                    <div class="stat-card">
+                        <h4>Pedidos Mes</h4>
+                        <p class="stat-value" id="pedidos-mes">0</p>
+                    </div>
+                    <div class="stat-card stat-button">
+                        <button id="generar-reporte-mensual" class="btn btn-reporte">Generar Reporte Mensual</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para Factura Diaria -->
+        <div id="modal-factura-diaria" class="modal hidden">
+            <div class="modal-content factura-modal">
+                <div class="factura-header">
+                    <h3>Factura Diaria - <span id="fecha-diaria"></span></h3>
+                    <button type="button" id="cerrar-modal-factura-diaria" class="btn-close">×</button>
+                </div>
+                
+                <div class="factura-content">
+                    <!-- Información de la empresa -->
+                    <div class="empresa-info">
+                        <div class="logo-section">
+                            <div class="logo">☕</div>
+                            <h2>CAFE TERRAZA</h2>
+                        </div>
+                        <div class="empresa-datos">
+                            <p><strong>Café Terraza</strong></p>
+                            <p>Calle Principal, Ciudad</p>
+                            <p>Tel: (555) 123-4567</p>
+                            <p>Email: info@cafeterraza.com</p>
+                        </div>
+                    </div>
+
+                    <!-- Información del reporte -->
+                    <div class="factura-info">
+                        <div class="factura-titulo">
+                            <h1>REPORTE DIARIO</h1>
+                            <p>Fecha: <span id="reporte-fecha-diaria"></span></p>
+                            <p>Total de Pedidos: <span id="total-pedidos-diarios"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de ventas del día -->
+                    <div class="productos-table">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID Pedido</th>
+                                    <th>Cliente</th>
+                                    <th>Método de Pago</th>
+                                    <th>Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ventas-diarias-tabla">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Totales -->
+                    <div class="totales-section">
+                        <div class="totales">
+                            <p>Total de Pedidos: <span id="total-pedidos-diario"></span></p>
+                            <p>Ingresos del Día: $<span id="ingresos-diarios"></span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="factura-actions">
+                    <button type="button" id="imprimir-factura-diaria" class="btn btn-imprimir">Imprimir Reporte</button>
+                    <button type="button" id="cerrar-factura-diaria" class="btn btn-cerrar">Cerrar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal para Reporte Mensual -->
+        <div id="modal-reporte-mensual" class="modal hidden">
+            <div class="modal-content factura-modal">
+                <div class="factura-header">
+                    <h3>Reporte Mensual - <span id="mes-reporte"></span></h3>
+                    <button type="button" id="cerrar-modal-reporte-mensual" class="btn-close">×</button>
+                </div>
+                
+                <div class="factura-content">
+                    <!-- Información de la empresa -->
+                    <div class="empresa-info">
+                        <div class="logo-section">
+                            <div class="logo">☕</div>
+                            <h2>CAFE TERRAZA</h2>
+                        </div>
+                        <div class="empresa-datos">
+                            <p><strong>Café Terraza</strong></p>
+                            <p>Calle Principal, Ciudad</p>
+                            <p>Tel: (555) 123-4567</p>
+                            <p>Email: info@cafeterraza.com</p>
+                        </div>
+                    </div>
+
+                    <!-- Información del reporte -->
+                    <div class="factura-info">
+                        <div class="factura-titulo">
+                            <h1>REPORTE MENSUAL</h1>
+                            <p>Período: <span id="periodo-mensual"></span></p>
+                            <p>Total de Pedidos: <span id="total-pedidos-mensuales"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- Estadísticas del mes -->
+                    <div class="estadisticas-mensuales">
+                        <div class="stat-row">
+                            <div class="stat-item">
+                                <h4>Total de Pedidos</h4>
+                                <p class="stat-number" id="total-pedidos-mes">0</p>
+                            </div>
+                            <div class="stat-item">
+                                <h4>Ingresos Totales</h4>
+                                <p class="stat-number" id="ingresos-mes">$0.00</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Productos más vendidos -->
+                    <div class="productos-vendidos">
+                        <h4>Productos Más Vendidos</h4>
+                        <div class="productos-table">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Cantidad Vendida</th>
+                                        <th>Ingresos</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productos-vendidos-tabla">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botones de acción -->
+                <div class="factura-actions">
+                    <button type="button" id="imprimir-reporte-mensual" class="btn btn-imprimir">Imprimir Reporte</button>
+                    <button type="button" id="cerrar-reporte-mensual" class="btn btn-cerrar">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="welcome-message" class="module welcome-module">
+        <h2>Panel de Control</h2>
+        <p>Gestión</p>
+        <div class="dashboard-cards">
+            <div class="card" data-module="presentacion">
+                <h3>Presentación</h3>
+                <p>Ver presentación de la cafetería.</p>
+            </div>
+            <div class="card" data-module="menu">
+                <h3>Menú</h3>
+                <p>Ver y gestionar productos.</p>
+            </div>
+            <div class="card" data-module="pedidos">
+                <h3>Pedidos</h3>
+                <p>Ver y gestionar pedidos.</p>
+            </div>
+            <div class="card" data-module="mesas">
+                <h3>Mesas</h3>
+                <p>Ver y gestionar las mesas del local.</p>
+            </div>
+            <div class="card" data-module="facturacion">
+                <h3>Facturación</h3>
+                <p>Gestionar pagos y facturas.</p>
+            </div>
+            <div class="card" data-module="reportes">
+                <h3>Reporte de Ventas</h3>
+                <p>Ver historial de ventas y estadísticas.</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% endblock %}
